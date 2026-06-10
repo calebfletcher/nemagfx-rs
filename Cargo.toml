@@ -1,0 +1,5 @@
+[workspace]
+members = [
+    "nemagfx-sys",
+]
+resolver = "2"
