@@ -1,0 +1,10 @@
+[package]
+name = "nemagfx"
+version = "0.1.0"
+edition = "2024"
+
+[features]
+wc16 = ["nemagfx-sys/wc16"]
+
+[dependencies]
+nemagfx-sys = { path = "../nemagfx-sys" }
