@@ -83,6 +83,47 @@ impl Error {
     }
 }
 
+#[cfg(feature = "defmt")]
+impl defmt::Format for Error {
+    fn format(&self, f: defmt::Formatter) {
+        if self.is_ok() {
+            defmt::write!(f, "Error(OK)");
+            return;
+        }
+        defmt::write!(f, "Error(");
+        let mut sep = false;
+        macro_rules! w {
+            ($cond:expr, $name:literal) => {
+                if $cond {
+                    if sep {
+                        defmt::write!(f, " | ");
+                    }
+                    defmt::write!(f, $name);
+                    sep = true;
+                }
+            };
+        }
+        w!(self.sys_init_failure(),       "SYS_INIT_FAILURE");
+        w!(self.gpu_absent(),             "GPU_ABSENT");
+        w!(self.rb_init_failure(),        "RB_INIT_FAILURE");
+        w!(self.non_expandable_cl_full(), "NON_EXPANDABLE_CL_FULL");
+        w!(self.cl_expansion(),           "CL_EXPANSION");
+        w!(self.out_of_gfx_memory(),      "OUT_OF_GFX_MEMORY");
+        w!(self.out_of_host_memory(),     "OUT_OF_HOST_MEMORY");
+        w!(self.no_bound_cl(),            "NO_BOUND_CL");
+        w!(self.no_bound_font(),          "NO_BOUND_FONT");
+        w!(self.gfx_memory_init(),        "GFX_MEMORY_INIT");
+        w!(self.driver_failure(),         "DRIVER_FAILURE");
+        w!(self.mutex_init(),             "MUTEX_INIT");
+        w!(self.invalid_bo(),             "INVALID_BO");
+        w!(self.invalid_cl(),             "INVALID_CL");
+        w!(self.invalid_cl_alignment(),   "INVALID_CL_ALIGNMENT");
+        w!(self.no_init(),                "NO_INIT");
+        w!(self.invalid_sectored_cl_size(), "INVALID_SECTORED_CL_SIZE");
+        defmt::write!(f, ")");
+    }
+}
+
 /// Returns the current accumulated error state.
 pub fn get_error() -> Error {
     Error(unsafe { nemagfx_sys::nema_get_error() })
